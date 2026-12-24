@@ -1,0 +1,8 @@
+.godot/
+hasil/
+android/
+*.jks
+*.keystore
+*.apk
+*.aab
+__pycache__/
