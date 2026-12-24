@@ -22,7 +22,7 @@ canvas{display:block;outline:none}
 <script>
 const C=$GODOT_CONFIG,m=document.getElementById('muat'),t=document.getElementById('teks');
 const kurang=Engine.getMissingFeatures({threads:false});
-if(kurang.length)t.textContent='Perangkat ini belum bisa membuka kampung. Coba perbarui Chrome.';
+if(kurang.length)t.textContent='Browser ini belum bisa membuka kampung. Coba perbarui Chrome. (Yang kurang: '+kurang.map(x=>x.split(' ')[0]).join(', ')+')';
 else new Engine(C).startGame({onProgress:(a,b)=>{if(b>0)document.getElementById('isi').style.width=100*a/b+'%'}}).then(()=>{m.remove();window.kampung=1;if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}).catch(e=>{t.textContent='Kampungnya gagal dibuka. Periksa internet, lalu coba lagi. ('+(e.message||e)+')'});
 </script>
 </body>

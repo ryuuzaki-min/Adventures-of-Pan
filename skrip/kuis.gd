@@ -46,6 +46,15 @@ func susun() -> void:
 	_tampil()
 
 
+## Kalimat panjang dikecilkan supaya tetap muat di gelembung.
+func _isi_tanya(t: String) -> void:
+	var u := 48 if mendatar() else 60
+	if t.length() > 32: u = int(u * 0.8)
+	_tanya.add_theme_font_size_override("font_size", u)
+	_tanya.add_theme_constant_override("line_spacing", int(-u * 0.32))
+	_tanya.text = t
+
+
 func _ucap() -> void:
 	if ke < N: Suara.ucap(soal[ke].ucap)
 
@@ -56,7 +65,7 @@ func _tampil() -> void:
 	_coba = 0
 	kunci = false
 	var s: Dictionary = soal[ke]
-	_tanya.text = s.tanya
+	_isi_tanya(s.tanya)
 	var n: int = s.pilih.size()
 	var baris := 1 if mendatar() else 2
 	var y0 := _gy + (45.0 if mendatar() else 120.0)
@@ -101,7 +110,7 @@ func _betul(s: Dictionary, dalam: Node2D, pagar: Sprite2D, titik: Vector2) -> vo
 	if _coba == 0: pertama += 1
 	Suara.bunyi("betul")
 	Suara.ucap(s.jawab)
-	_tanya.text = s.jawab
+	_isi_tanya(s.jawab)
 	if pagar:
 		var t := pagar.create_tween().set_parallel()
 		t.tween_property(pagar, "position:y", pagar.position.y + 80, 0.4)
