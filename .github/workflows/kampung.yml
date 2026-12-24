@@ -1,0 +1,120 @@
+# Merakit Kampung Panpan (Unity) setiap kali cabang unity berubah.
+# Perlu tiga rahasia di repo: UNITY_LICENSE, UNITY_EMAIL, UNITY_PASSWORD (lihat BACA-DULU.md).
+name: Rakit Kampung (Unity)
+on:
+  push:
+    branches: [unity]
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: kampung
+  cancel-in-progress: true
+env:
+  UNITY_IMAGE: unityci/editor:ubuntu-6000.3.30f1
+jobs:
+  cek:
+    runs-on: ubuntu-latest
+    outputs:
+      ada: ${{ steps.c.outputs.ada }}
+    steps:
+      - id: c
+        env:
+          L: ${{ secrets.UNITY_LICENSE }}
+          E: ${{ secrets.UNITY_EMAIL }}
+          P: ${{ secrets.UNITY_PASSWORD }}
+        run: |
+          if [ -n "$L" ] && [ -n "$E" ] && [ -n "$P" ]; then echo "ada=ya" >> "$GITHUB_OUTPUT"; else
+            echo "ada=tidak" >> "$GITHUB_OUTPUT"
+            echo "::notice::Lisensi Unity belum dipasang. Isi UNITY_LICENSE, UNITY_EMAIL, dan UNITY_PASSWORD di Settings > Secrets and variables > Actions, lalu jalankan ulang."
+          fi
+  web:
+    needs: cek
+    if: needs.cek.outputs.ada == 'ya'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-WebGL-${{ hashFiles('Assets/**', 'Packages/**') }}
+          restore-keys: Library-WebGL-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: WebGL
+          customImage: ${{ env.UNITY_IMAGE }}-webgl-4
+          buildMethod: Rakit.Web
+          buildName: WebGL
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kampung-web
+          path: build/WebGL/WebGL
+      # Potret otomatis: kampung, rumah Bahasa, dan permainan, di ukuran HP dan tab.
+      - name: Potret hasil rakitan
+        continue-on-error: true
+        run: |
+          pip install playwright && playwright install --with-deps chromium
+          sudo chown -R "$USER" build && python3 alat/potret.py build/WebGL/WebGL potret
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: potret
+          path: potret
+          if-no-files-found: ignore
+      - name: Terbitkan ke /kampung/ di GitHub Pages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git clone --depth 1 --branch main "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" /tmp/utama
+          rm -rf /tmp/utama/docs/kampung && mkdir -p /tmp/utama/docs && cp -r build/WebGL/WebGL /tmp/utama/docs/kampung
+          cd /tmp/utama && git add docs/kampung
+          git diff --cached --quiet && exit 0
+          git commit -qm "Kampung (Unity) versi web" && git push origin main
+          gh workflow run web.yml --repo "$GITHUB_REPOSITORY" --ref main
+  android:
+    needs: cek
+    if: needs.cek.outputs.ada == 'ya'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Kosongkan ruang
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL
+      - uses: actions/cache@v4
+        with:
+          path: Library
+          key: Library-Android-${{ hashFiles('Assets/**', 'Packages/**') }}
+          restore-keys: Library-Android-
+      - uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          targetPlatform: Android
+          customImage: ${{ env.UNITY_IMAGE }}-android-4
+          buildMethod: Rakit.Android
+          buildName: kampung-panpan
+          versioning: None
+          allowDirtyBuild: true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kampung-apk
+          path: build/Android/*.apk
+      # Rilis uji coba, bukan "Latest": game utama tetap yang ditawarkan ke pengguna.
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(cat versi.txt)
+          gh release delete "kampung-v$V" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "kampung-v$V" build/Android/*.apk --prerelease --target unity --title "Kampung Panpan $V (uji coba Unity)" --notes "Uji coba tampilan baru dengan Unity. Terpasang sebagai aplikasi terpisah, jadi game utama tidak terganggu."

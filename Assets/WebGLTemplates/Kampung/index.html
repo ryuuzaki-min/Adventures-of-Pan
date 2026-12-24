@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kampung Panpan</title>
+<style>
+html,body{margin:0;height:100%;background:#CDEBFA;overflow:hidden;overscroll-behavior:none;font-family:system-ui,sans-serif;color:#4A3B52}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:none}
+#muat{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#CDEBFA;font-weight:700;font-size:20px;text-align:center;padding:20px;transition:opacity .4s}
+#bar{width:min(70vw,280px);height:18px;border-radius:12px;background:#fff;border:3px solid #4A3B52;overflow:hidden}#isi{height:100%;width:0;background:#79CB8D}
+</style>
+</head>
+<body>
+<canvas id="unity-canvas" tabindex="-1"></canvas>
+<div id="muat"><div id="teks">Membuka kampung...</div><div id="bar"><div id="isi"></div></div></div>
+<script>
+var s=document.createElement('script'),m=document.getElementById('muat'),t=document.getElementById('teks');
+s.src='Build/{{{ LOADER_FILENAME }}}';
+s.onload=function(){createUnityInstance(document.getElementById('unity-canvas'),{
+  dataUrl:'Build/{{{ DATA_FILENAME }}}',frameworkUrl:'Build/{{{ FRAMEWORK_FILENAME }}}',
+#if USE_WASM
+  codeUrl:'Build/{{{ CODE_FILENAME }}}',
+#endif
+  streamingAssetsUrl:'StreamingAssets',companyName:{{{ JSON.stringify(COMPANY_NAME) }}},productName:{{{ JSON.stringify(PRODUCT_NAME) }}},productVersion:{{{ JSON.stringify(PRODUCT_VERSION) }}},
+  matchWebGLToCanvasSize:true,devicePixelRatio:Math.min(window.devicePixelRatio||1,2)
+},function(p){document.getElementById('isi').style.width=(100*p)+'%'}).then(function(g){window.kampung=g;m.style.opacity=0;setTimeout(function(){m.remove()},450)}).catch(function(e){t.textContent='Kampungnya belum bisa dibuka di perangkat ini. '+e})};
+s.onerror=function(){t.textContent='Gagal mengunduh. Periksa internet, lalu buka lagi.'};
+document.body.appendChild(s);
+</script>
+</body>
+</html>
