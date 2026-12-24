@@ -4,15 +4,14 @@ Beranda kampung dan permainan rumah Bahasa untuk Petualangan Panpan dan Akapan, 
 
 ## Merakit di GitHub (tanpa komputer sendiri)
 
-Setiap kali cabang `unity` berubah, GitHub merakit versi web (`/kampung/` di GitHub Pages) dan APK uji coba. Perlu tiga rahasia di **Settings > Secrets and variables > Actions**:
+Setiap kali cabang `unity` berubah, GitHub memeriksa kodenya, lalu merakit versi web (`/kampung/` di GitHub Pages) dan APK uji coba. Tidak perlu memasang Unity atau Unity Hub. Yang diperlukan hanya dua rahasia di **Settings > Secrets and variables > Actions**:
 
 | Nama | Isi |
 |---|---|
-| `UNITY_LICENSE` | seluruh isi berkas `Unity_lic.ulf` |
-| `UNITY_EMAIL` | email akun Unity |
+| `UNITY_USERNAME` | email akun Unity |
 | `UNITY_PASSWORD` | kata sandi akun Unity |
 
-Berkas `Unity_lic.ulf` dibuat oleh Unity Hub: **Preferences > Licenses > Add > Get a free personal license**. Di Windows letaknya `C:\ProgramData\Unity\Unity_lic.ulf`. Jangan simpan berkas atau kata sandinya di repo.
+Pakai akun Unity khusus untuk perakitan, dengan kata sandi yang tidak dipakai di tempat lain dan tanpa verifikasi dua langkah. Jangan simpan kata sandinya di repo.
 
 ## Membuka di Unity Editor
 
