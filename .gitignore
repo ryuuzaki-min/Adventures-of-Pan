@@ -17,3 +17,4 @@ Assets/Resources/Sprit.mat*
 alat/periksa/bin/
 alat/periksa/obj/
 periksa.txt
+!alat/periksa/periksa.csproj
